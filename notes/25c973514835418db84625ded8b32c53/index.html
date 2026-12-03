@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>已知相机位姿情况下的colmap稀疏或稠密重建 · 研究笔记</title>
+  
+  <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+</head>
+<body class="article-page">
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <header class="site-header">
+  <div class="site-bound header-inner">
+    <a class="wordmark" href="../">
+      <span>研究笔记</span>
+    </a>
+    <nav aria-label="站点导航"><a class="archive-link" href="../#notes">笔记索引</a></nav>
+  </div>
+</header>
+<main class="site-bound article-layout" id="main-content">
+  <article class="note-article">
+    <a class="back-link" href="../"><span aria-hidden="true"></span>所有笔记</a>
+    <header class="article-head">
+      <div class="article-date"><time datetime="2025-11-28">2025.11.28</time></div>
+      <h1>已知相机位姿情况下的colmap稀疏或稠密重建</h1>
+      
+      
+    </header>
+    <details class="article-contents">
+      <summary>本页目录</summary>
+      <nav aria-label="本页目录"><ol><li><a href="#section-1">环境准备</a></li><li><a href="#section-2">已知相机位姿情况下的稀疏重建</a></li><li><a href="#section-3">运行colmap进行稀疏重建</a></li><li><a href="#section-4">运行colmap进行稠密重建</a></li></ol></nav>
+    </details>
+    <div class="prose"><h1>已知相机位姿情况下的colmap稀疏或稠密重建</h1>
+<h2 id="section-1">环境准备</h2>
+<p>首先在官网上下载需要版本的<a href="https://github.com/colmap/colmap/releases/">colmap</a>，最好是cuda版本，可以利用GPU加速。</p>
+<p><img src="media/35b182ccebbc45488e2ed26c263f897b.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<p>解压后找到colmap.bat文件双击即可打开GUI界面。</p>
+<p><img src="media/c2e7abe0897f43b4b02f5ed05436a26b.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<p>这里建议把colmap的路径添加到环境变量中，方便在cmd或powershell中直接使用colmap命令。否则需要用绝对路径：</p>
+<blockquote>
+<p>设置 -&gt;搜索环境变量 -&gt;编辑系统环境变量 -&gt;环境变量 -&gt;系统变量 -&gt;Path -&gt;编辑 -&gt;新建 -&gt;添加colmap的bin目录路径。</p>
+</blockquote>
+<h2 id="section-2">已知相机位姿情况下的稀疏重建</h2>
+<p>首先准备创建如下文件夹结构：</p>
+<pre><code class="language-bash">+── path/to/manual/
+│   +── cameras.txt
+│   +── images.txt
+│   +── points3D.txt
+</code></pre>
+<p>point3D.txt是空文件后续会存放生成的3D点云数据，images.txt用来存放相机位姿和对应的图像文件名。中间必须隔一行用来存放提取的特征点。<br>
+<img src="media/0acc9337885248b18919722146ed8490.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<p>其中cameras.txt存放相机内参和相机模型，如果相机内参存在较大的畸变系数，那么应该将cameras.txt中的参数复制到数据库中。官方有一个脚本文件<code>scripts/python/database.py</code>可以修改数据库中的文件。<br>
+<img src="media/80045c2fce664b43bad7aab548aa0326.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<p>然后准备好input文件夹存放图像。</p>
+<blockquote>
+<p>最重要的是如何生成.db文件这里就是因人而异了，如果每个数据集他的内外参存放格式是不一样的那么就需要自己编写脚本生成.db文件。这一部分可以让AI根据你的数据集格式帮你生成脚本。这个过程和上面的cameras.txt和images.txt文件生成可以是一起的。</p>
+</blockquote>
+<p>比如说我有一个json文件存放相机内外参：</p>
+<pre><code class="language-json">{
+  &quot;camera_001&quot;: {
+    &quot;orientation&quot;: [[...], [...], [...]],
+    &quot;position&quot;: [...],
+    &quot;focal_length&quot;: ...,
+    &quot;principal_point&quot;: [...],
+    &quot;skew&quot;: ...,
+    &quot;pixel_aspect_ratio&quot;: ...,
+    &quot;radial_distortion&quot;: [...],
+    &quot;tangential_distortion&quot;: [...],
+    &quot;image_size&quot;: [...]
+  },
+  ...
+}
+</code></pre>
+<p>那么就可以让AI写一个脚本生成txt文件的同时还可以生成.db文件。<strong>这里注意我们的数据要转换成colmap格式。</strong><br>
+这样我们所需要的文件就都准备好了。文件结构如下：</p>
+<pre><code class="language-bash">+── path/to/manual/
+│   +── cameras.txt
+│   +── images.txt
+│   +── points3D.txt
++── path/to/input/
+│   +── image_001.jpg
+│   +── image_002.jpg
+│   +── ...
++── path/to/input.db
+</code></pre>
+<p>接下载我们需要创建一个<code>sparse/0</code>文件夹用来存放稀疏重建结果。一个<code>dense/workspace</code>文件夹用来存放稠密重建结果。</p>
+<pre><code class="language-bash">+── path/to/sparse/
+│   +── 0/
++── path/to/dense/
+    +── workspace/
+</code></pre>
+<h2 id="section-3">运行colmap进行稀疏重建</h2>
+<p>打开cmd或powershell，(我这里打开powershell和cmd有些细微差别)输入：</p>
+<pre><code class="language-bash"># 特征提取
+colmap feature_extractor `
+     --database_path .\input.db `
+     --image_path .\input
+
+# 特征匹配
+colmap exhaustive_matcher `
+     --database_path .\input.db
+
+# 稀疏重建(三角化)
+colmap point_triangulator `
+     --database_path .\input.db `
+     --image_path .\input\ `
+     --input_path .\manual\ `
+     --output_path .\sparse\0 `
+     --Mapper.ba_global_function_tolerance=0.000001 # (可选参数:全局BA的容差设置)
+</code></pre>
+<p><strong>这里<code>powershell</code>命令换行要用<code>&quot;`&quot;</code>键盘左上角的符号。这里我已经添加了环境变量所以可以直接使用colmap命令，如果没添加环境变量则需要使用全局路径<code>C:\path\to\colmap.exe</code>。</strong><br>
+我们的.db文件在这个过程中会被修改用来存放特征点和匹配信息。生成的稀疏重建结果存放在<code>sparse/0</code>文件夹中。</p>
+<p><img src="media/f86e8c851ed84b138f3ca54a8c12bed5.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<p>这里我们怀疑这里重建用的位姿是不是我们导入的，因为特征提取特征匹配也会生成位姿信息，这里我们可以查看生成的.bin文件和.txt文件对比一下。创建<code>sparse_txt</code>文件夹用来存放转换后的txt格式文件，然后运行下面的命令：</p>
+<pre><code class="language-bash">colmap model_converter `
+     --input_path .\sparse\0 `
+     --output_path sparse_txt `
+     --output_type TXT
+</code></pre>
+<p>对比一下与你从数据集生成的<code>images.txt</code>文件中的位姿信息是否一致。如果<code>points3D.txt</code>文件中有点云数据说明稀疏重建成功。也可以用GUI界面打开查看。<br>
+<img src="media/5386a2fa9e364f00b9d968230e2dfcb3.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<h2 id="section-4">运行colmap进行稠密重建</h2>
+<p>虽然官网说，稠密重建可以不需要稀疏重建但是我也没看到怎么使用已知的位姿创建的.db文件，所以这里我们还是使用上面生成的稀疏重建结果进行稠密重建。</p>
+<pre><code class="language-bash"># 图像去畸变
+colmap image_undistorter `
+     --image_path .\input\ `
+     --input_path .\sparse\0\ `
+     --output_path .\dense\workspace\ `
+     --output_type COLMAP
+
+# 稠密重建-深度图估计
+colmap patch_match_stereo `
+     --workspace_path .\dense\workspace\ `
+     --PatchMatchStereo.gpu_index 0
+
+# 稠密重建-深度图融合
+colmap stereo_fusion `
+     --workspace_path .\dense\workspace\ `
+     --output_path .\dense\workspace\fused.ply
+</code></pre>
+<p>生成的稠密点云数据存放在<code>dense/workspace/fused.ply</code>文件中，可以用GUI界面打开查看。</p>
+<p><img src="media/c82e1f20da6b44c3aa8beafa8801956a.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<p>点击<code>select</code>选择<code>dense/workspace/</code>文件夹，然后点击<code>fusion</code>：</p>
+<p><img src="media/1556b0d503ee416c8f8d2f6f6580ba36.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"><br>
+<img src="media/5f8501ad417c404b9a7cfd68a7c341d0.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<p>然后就得到最终的稠密点云结果。</p>
+<p><img src="media/a417ae7b63d642c483f69b125b1a2195.png" alt="alt text" loading="lazy" referrerpolicy="no-referrer"></p>
+<blockquote>
+<p>在无头服务器上也是一样的操作，这里完全可以脱离GUI界面进行操作。</p>
+</blockquote>
+</div>
+  </article>
+  <aside class="article-outline">
+    <nav aria-label="本页目录">
+      <strong>本页目录</strong>
+      <ol><li><a href="#section-1">环境准备</a></li><li><a href="#section-2">已知相机位姿情况下的稀疏重建</a></li><li><a href="#section-3">运行colmap进行稀疏重建</a></li><li><a href="#section-4">运行colmap进行稠密重建</a></li></ol>
+    </nav>
+  </aside>
+</main>
+<footer class="site-footer site-bound">
+  <span>研究笔记</span>
+  <a href="#main-content">回到顶部</a>
+</footer>
+  
+</body>
+</html>

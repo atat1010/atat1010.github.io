@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>研究笔记</title>
+  
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body class="index-page">
+  <a class="skip-link" href="#notes">跳到索引</a>
+  <main class="site-bound" id="main-content">
+  <header class="front-intro front-title">
+    
+    <h1>研究笔记</h1>
+    
+  </header>
+  <section class="collection catalog-grid" id="notes" aria-labelledby="notes-title"
+    data-catalog="./notes.json" data-entry-base="./">
+    <details class="topics" id="topic-picker" hidden>
+      <summary>主题<span id="mobile-active-topic">全部</span></summary>
+      <h2 class="topics-heading">主题</h2>
+      <div id="notes-tags" class="filter-bar" role="group" aria-label="按主题筛选"></div>
+    </details>
+    <div class="catalog-content">
+      <div class="collection-head">
+        <div>
+          <h2 id="notes-title">笔记索引</h2>
+          <p class="result-caption" id="result-caption" role="status"></p>
+        </div>
+        <label class="notes-search" for="notes-query" hidden>
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="sr-only">搜索笔记</span>
+          <input id="notes-query" type="search" autocomplete="off" placeholder="搜索标题、摘要或主题">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
+      <ul id="index-notes" class="entry-list" aria-label="笔记列表"></ul>
+      <div class="catalog-feedback">
+        <p class="empty-state" id="empty-state">正在读取笔记…</p>
+        <button id="reset-filters" class="filter-reset" type="button" hidden>清空筛选</button>
+        <noscript><p class="empty-state">启用 JavaScript 后可检索全部笔记。</p></noscript>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer site-bound">
+  <span>研究笔记</span>
+  <a href="#main-content">回到顶部</a>
+</footer>
+  <script defer src="./site.js"></script>
+</body>
+</html>
