@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>WM指南 · 研究笔记</title>
+  
+  <script>(function(){var r=document.documentElement;if(r.hasAttribute("data-theme"))return;try{var t=localStorage.getItem("yejian-public-theme");if(t==="dark"||t==="light"){r.setAttribute("data-theme",t);return;}}catch(e){}if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)r.setAttribute("data-theme","dark");})();</script>
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../katex/katex.min.css">
+</head>
+<body class="article-page">
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-bar" id="reading-progress-bar"></div></div>
+<header class="site-header">
+  <div class="site-bound header-inner">
+    <a class="wordmark" href="../">
+      <span>研究笔记</span>
+    </a>
+    <div class="header-actions">
+      <nav aria-label="站点导航"><a class="archive-link" href="../#notes">归档</a></nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+    </button>
+    </div>
+  </div>
+</header>
+<main class="site-bound article-layout" id="main-content">
+  <article class="note-article">
+    <a class="back-link" href="../"><span aria-hidden="true"></span>所有笔记</a>
+    <header class="article-head">
+      <div class="article-meta"><div class="article-date"><time datetime="2026-12-09">2026.12.09</time></div><span class="meta-dot" aria-hidden="true">·</span><span class="article-reading">约 4 分钟阅读</span></div>
+      <h1>WM指南</h1>
+      
+      <ul class="note-tags"><li>World Model</li></ul>
+    </header>
+    <details class="article-contents">
+      <summary>本页目录</summary>
+      <nav aria-label="本页目录"><ol><li><a href="#section-1">1. V-JEPA2</a></li><li><a href="#section-2">2. LeWorldModel</a></li><li><a href="#section-3">3. Suppermimic</a></li></ol></nav>
+    </details>
+    <div class="prose"><h1>WM世界模型</h1>
+<h2 id="section-1">1. V-JEPA2</h2>
+<p>两阶段训练：stage1大量视频预训练学习视觉表征与运动知识；stage2机器人轨迹后训练学习动作条件下的动力学<br>
+stage1:</p>
+<p><img src="media/c68856a8879f4909af444c3b1a213dd9.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p>Context encoder提取可见feat，</p>
+<p><img src="media/790e7b06c3044ef09fa3127c9b7880f9.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p>Predictor根据特征和 Mask Token 预测缺失位置：</p>
+<p><img src="media/d710fb56a72a40ad85d23546063cbfef.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<blockquote>
+<p>Mask token是一个随机初始化的可学习的embedding</p>
+</blockquote>
+<p>Target Encoder 从完整视频中提取目标特征，并取出被遮挡位置对应的 Token：</p>
+<p><img src="media/5f66118a203e4ab2b1ce59c93ff941f2.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p>loss:</p>
+<p><img src="media/4259adabf3e94cadb78c5c05b6e65703.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p><strong>表征坍塌 ：</strong><br>
+假设只有一个 Encoder，预测特征和目标特征都由它产生，而且同时通过梯度更新。<br>
+那么存在一种非常简单的作弊方式：Encoder 将所有视频都映射为零向量。</p>
+<p><img src="media/e147d674d65641bb83f37f4b42a2b621.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p>就是target encoder是不参与反向传播的，它的更新是context encoder更新后的参数和自己原本的参数加权得到的但是也不能彻底排出坍塌解<br>
+stage2:</p>
+<p><img src="media/842d00bab7b846eb8bff713e2e7035ae.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p><img src="media/6f4e652567ad4817b2999912710918d7.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<blockquote>
+<p>Predictor 使用 Block-Causal Attention，也就是当前时间步可以读取当前及过去的所有空间 Patch、状态和动作，但不能偷看未来。</p>
+</blockquote>
+<ul>
+<li>Loss 1：Teacher Forcing Loss<br>
+使用真实的当前图像特征预测下一时刻的特征。</li>
+</ul>
+<p><img src="media/f58f88bded93416e9b8b1e6c8c6da14e.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<ul>
+<li>Loss 2：Rollout Loss<br>
+如果训练时总是使用真实特征，那么推理时将预测特征作为下一步输入，可能产生累积误差。<br>
+因此，作者额外训练两步自回归预测。</li>
+</ul>
+<p><img src="media/1419c185a7964362a6dc7dcd7f665237.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p>如何利用WM控制机器人 ：CEM（Cross-Entropy Method）+ MPC（Model Predictive Control）。</p>
+<ul>
+<li>给定目标图片，和当前图像同时进行编码</li>
+</ul>
+<p><img src="media/47873cde82fd457faf00036fb02c0c79.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<ul>
+<li>采样动作（先从高斯分布中采样大量动作），输入给训练后的WM预测特征，</li>
+</ul>
+<p><img src="media/be8c9515a2cb459590987526b0576176.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p>然后和目标特征计算距离，</p>
+<p><img src="media/ab1e89f9e85e4ab79bb634d1fe0a80dc.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<ul>
+<li>保留最小的TOP-K个候选，以最新候选重新计算均值和协方差。然后重复筛选</li>
+<li>MPC闭环执行</li>
+</ul>
+<p><img src="media/1420fd9307f74abebbb092c65258b476.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<blockquote>
+<p>两段训练第一阶段训练的是时空特征补全，学习如何表示世界；第二阶段才学习动作条件和因果预测</p>
+</blockquote>
+<h2 id="section-2">2. LeWorldModel</h2>
+<p>V-JEPA 2两阶段训练<br>
+LeWM 认为，为什么不直接通过动作条件预测，同时学习视觉特征与世界动力学？<br>
+<img src="media/82763f4520e34ace89ae0619d912c7c5.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"><br>
+V-JEPA 2-AC 保留了大量空间 Patch Token，而 LeWM 直接将整张图像压缩成一个 192 维的向量。<br>
+两个loss，loss1和JEPA类似，但是两个encodeer共同更新，不stop gradient，也不通过EMA更新。<br>
+<img src="media/b0e7b624958041a1856e6548cc1e178f.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"><br>
+核心创新：**SIGReg **<br>
+为了防止表征坍塌，也就是未来encoder和predictor预测相同的东西，要求 Encoder 提取出来的大量特征整体服从标准多维高斯分布。<br>
+那如何判断192维向量符合高斯分布呢：对于一个batch的N个图像特征随机投影到随机生成的某个单位方向向量的方向上<br>
+标准多元高斯分布的特征是期望0，方差1，协方差0；如果所有图像特征完全相同，那么方差就是0，这就是表征坍塌；两个loss形成制约关系，loss1让模型尽量提取好预测的信息，loss2让模型不要为了好预测而丢掉所有信息<br>
+sigreg通过特征函数计算整个 Batch 的特征在多个随机方向上的投影分布，与标准高斯分布之间的差异。均值为 0、方差为 1 的分布不一定是高斯分布。特征函数能够比较更完整的分布形态。<br>
+总共三个特点：</p>
+<ul>
+<li>端到端学习</li>
+<li>轻量化15M</li>
+<li>sigreg防止特征坍塌</li>
+</ul>
+<h2 id="section-3">3. Suppermimic</h2>
+<p>suppermimic与上面两个最大的区别就是：不使用世界模型搜索动作，而是利用世界模型的梯度直接训练policy。</p>
+<blockquote>
+<p>suppermimic的WM并不预测视频也没有JEPA的encoder，而是直接预测机器人的物理状态。</p>
+</blockquote>
+<p>其包含的三个主要网络全部使用MLP并没有使用transformer、DP、FM等策略。<br>
+<strong>WM</strong> ：</p>
+<p><img src="media/27561166b8bc4a0781699de69af4caf5.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"><br>
+其中 $$<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi></mrow><annotation encoding="application/x-tex">\xi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.04601em;">ξ</span></span></span></span>$$ 是仿真环境的物理参数，包括摩擦系数、关节零偏、躯干质心偏移等。<br>
+<strong>Actor</strong> ：<br>
+Actor 需要知道机器人当前的状态以及期望完成的参考动作。</p>
+<p><img src="media/046a8c593d4d4f32a0012137a93d65b0.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p>其中 $$<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">g_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>$$ 是未来 10 帧参考运动，经过 Encoder 压缩为 32 维 Latent；<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>o</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">o_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">o</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是最近 10 帧的本体观测。</p>
+<p><img src="media/21d969b755bb4ef4a53db2cce5afee19.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p>整个pipeline就是：</p>
+<ul>
+<li>先采集数据，先actor输出一个确定动作然后加GS噪声探索存入replay buffer</li>
+<li>训练WM，和JEPA的rollout loss类似，8步自回归训练</li>
+</ul>
+<p><img src="media/d8891a634c154201986e50ac87b82b78.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<ul>
+<li>通过BPTT训练policy，训练 Actor 时，WM 参数被冻结</li>
+<li>引入critic来预测32步之外的奖励。critic也通过GAE更新</li>
+</ul>
+<p><img src="media/6f47512bb36f4381a171a1201a966fa4.png" alt="剪贴板图片" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p>
+<p><strong>q</strong></p>
+</div>
+  </article>
+  <aside class="article-outline">
+    <nav aria-label="本页目录">
+      <strong>本页目录</strong>
+      <ol><li><a href="#section-1">1. V-JEPA2</a></li><li><a href="#section-2">2. LeWorldModel</a></li><li><a href="#section-3">3. Suppermimic</a></li></ol>
+    </nav>
+  </aside>
+</main>
+<footer class="site-footer site-bound">
+  <span>研究笔记</span>
+  <a href="#main-content">回到顶部</a>
+</footer>
+  <script defer src="../site.js"></script>
+</body>
+</html>

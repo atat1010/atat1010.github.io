@@ -6,15 +6,31 @@
   <meta name="color-scheme" content="light dark">
   <title>研究笔记</title>
   
+  <script>(function(){var r=document.documentElement;if(r.hasAttribute("data-theme"))return;try{var t=localStorage.getItem("yejian-public-theme");if(t==="dark"||t==="light"){r.setAttribute("data-theme",t);return;}}catch(e){}if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)r.setAttribute("data-theme","dark");})();</script>
   <link rel="stylesheet" href="./site.css">
 </head>
 <body class="index-page">
   <a class="skip-link" href="#notes">跳到索引</a>
-  <main class="site-bound" id="main-content">
+  <header class="site-header">
+  <div class="site-bound header-inner">
+    <a class="wordmark" href="./">
+      <span>研究笔记</span>
+    </a>
+    <div class="header-actions">
+      <nav aria-label="站点导航"><a class="archive-link" href="#notes">归档</a></nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+    </button>
+    </div>
+  </div>
+</header>
+<main class="site-bound" id="main-content">
   <header class="front-intro front-title">
     
     <h1>研究笔记</h1>
     
+    <div class="front-stats" id="front-stats" hidden></div>
   </header>
   <section class="collection catalog-grid" id="notes" aria-labelledby="notes-title"
     data-catalog="./notes.json" data-entry-base="./">
@@ -25,7 +41,7 @@
     </details>
     <div class="catalog-content">
       <div class="collection-head">
-        <div>
+        <div class="collection-title-group">
           <h2 id="notes-title">笔记索引</h2>
           <p class="result-caption" id="result-caption" role="status"></p>
         </div>
@@ -38,9 +54,9 @@
       </div>
       <ul id="index-notes" class="entry-list" aria-label="笔记列表"></ul>
       <div class="catalog-feedback">
-        <p class="empty-state" id="empty-state">正在读取笔记…</p>
+        <p class="empty-state" id="empty-state">正在读取索引…</p>
         <button id="reset-filters" class="filter-reset" type="button" hidden>清空筛选</button>
-        <noscript><p class="empty-state">启用 JavaScript 后可检索全部笔记。</p></noscript>
+        <noscript><p class="empty-state">启用 JavaScript 后可按关键词与主题筛选全部笔记。</p></noscript>
       </div>
     </div>
   </section>
