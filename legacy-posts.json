@@ -1,0 +1,446 @@
+[
+  {
+    "title": "初入VLA",
+    "url": "2026/08/03/study_note/初入VLA/",
+    "date": "2026-08-03",
+    "publishedAt": "2026-08-03T14:50:00",
+    "category": "学习笔记",
+    "tags": [
+      "VLA"
+    ],
+    "summary": "最近在学习VLA，开始从前几年的论文入手，先对VLA的整体概念有一个初步了解。总的来说是将Vision、Language和Action结合起来，形成一个统一的框架。VLA的目标是让机器人能够理解视觉信息、自然语言指令，并据此执行相应的动作。",
+    "readingTime": 17
+  },
+  {
+    "title": "FoundationPose 指南",
+    "url": "2026/08/01/study_note/Foundation Pose指南/",
+    "date": "2026-08-01",
+    "publishedAt": "2026-08-01T16:28:00",
+    "category": "学习笔记",
+    "tags": [
+      "6D 位姿估计",
+      "FoundationPose",
+      "机器人抓取"
+    ],
+    "summary": "FoundationPose 是面向新物体的 RGB-D 6D 位姿估计与跟踪框架。本文梳理其初始化、姿态优化、候选排序与实际使用边界。",
+    "readingTime": 12
+  },
+  {
+    "title": "国内 VLA 发展综述：从 GR-3、RynnVLA 到 Xiaomi-Robotics 与 LingBot",
+    "url": "2026/07/28/study_note/vla-world-model/10-domestic-vla-landscape/",
+    "date": "2026-07-28",
+    "publishedAt": "2026-07-28T12:00:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "国内具身智能",
+      "GR-3",
+      "G0",
+      "RynnVLA",
+      "LingBot",
+      "Xiaomi-Robotics"
+    ],
+    "summary": "核查截止 2026-07-28。本文优先使用原始论文、官方项目页和官方仓库；“论文公开”“代码公开”“权重可下载”和“完整可复现”严格分开。 企业演示表明系统能在某个设置完成任务，但不自动说明其模型是端到端 VLA，也不等于可独立复现。",
+    "readingTime": 9
+  },
+  {
+    "title": "VLA 与世界模型术语表",
+    "url": "2026/07/27/study_note/vla-world-model/glossary/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:48:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "世界模型",
+      "术语表"
+    ],
+    "summary": "术语的定义应始终回到数据 schema、坐标系和控制频率；脱离这些接口的术语解释无法直接用于部署。",
+    "readingTime": 3
+  },
+  {
+    "title": "实践学习项目：从离线动作预测到真实机器人 VLA 闭环",
+    "url": "2026/07/27/study_note/vla-world-model/15-practical-learning-project/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:47:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "实践项目",
+      "LeRobot"
+    ],
+    "summary": "把前文拆成六个难度递增、每一步都有验收标准的项目。目标是形成可复现能力，不是一次性跑通大型 checkpoint。 完成 01 – 05 后开始；实机项还必须完成 13 的安全清单。 先在一条固定任务轨迹上做动作预测。若 GT 与预测曲线都对不上，不应直接进入仿真或实机；",
+    "readingTime": 5
+  },
+  {
+    "title": "真实机器人训练与部署：把策略放进可观测、可停止的闭环系统",
+    "url": "2026/07/27/study_note/vla-world-model/14-real-robot-training-and-deployment/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:46:00",
+    "category": "具身智能",
+    "tags": [
+      "机器人部署",
+      "数据采集",
+      "安全"
+    ],
+    "summary": "真实部署的核心不是“成功跑一次推理”，而是让数据采集、同步、推理、执行、安全和回流构成可测、可回放、可急停的闭环。 需要理解 action frame、归一化、chunk 和 receding horizon；见 03、 04。",
+    "readingTime": 5
+  },
+  {
+    "title": "VLA 与世界模型融合：训练辅助、视觉子目标与候选动作评估",
+    "url": "2026/07/27/study_note/vla-world-model/13-vla-world-model-integration/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:45:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "World Model",
+      "VLA-JEPA"
+    ],
+    "summary": "融合不是把两个模型串起来就完成。要先明确世界模型是在训练时改善表征，还是在推理时多次 rollout 参与决策；两者的算力、延迟和失效模式完全不同。 需要 VLA 动作接口和世界模型预测接口，见 08 – 11。 低层 VLA 可输出当前抓取动作；",
+    "readingTime": 4
+  },
+  {
+    "title": "视频世界模型、JEPA 与 V-JEPA：预测什么比画得像更重要",
+    "url": "2026/07/27/study_note/vla-world-model/12-video-world-model-and-vjepa/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:44:00",
+    "category": "具身智能",
+    "tags": [
+      "V-JEPA",
+      "JEPA",
+      "视频世界模型"
+    ],
+    "summary": "区分三类预测目标：像素预测、潜表征预测、奖励/价值预测。漂亮视频可能在纹理上合理却把接触、遮挡和摩擦演错；机器人规划更关心可行动的因果结果。 潜状态和世界模型见 11。",
+    "readingTime": 4
+  },
+  {
+    "title": "控制型世界模型：从 Dreamer 到 TD-MPC2",
+    "url": "2026/07/27/study_note/vla-world-model/11-world-models-dreamer-tdmpc/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:43:00",
+    "category": "具身智能",
+    "tags": [
+      "World Model",
+      "Dreamer",
+      "TD-MPC2",
+      "MPC"
+    ],
+    "summary": "世界模型不是视频生成的同义词。对控制而言，它学习 zt+1 = f ( z t , a t ) 等可预测未来的表示，以便在真实环境少试错、在“想象”中评估策略或候选动作。 需要策略、价值函数和动作序列概念。观测/动作契约仍来自 03。 策略可直接输出向前动作；",
+    "readingTime": 4
+  },
+  {
+    "title": "π₀ 与 Flow Matching：让 VLM 语义骨干输出连续动作流",
+    "url": "2026/07/27/study_note/vla-world-model/09-pi0-and-flow-matching/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:42:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "π0",
+      "Flow Matching"
+    ],
+    "summary": "π₀（pi-zero）将预训练 VLM 的语义理解和产生连续动作的 Action Expert 分开：前者理解图像与语言，后者通过 Flow Matching 生成精细动作块。它回答了“为什么 VLA 不必逐 token 解码动作”。",
+    "readingTime": 7
+  },
+  {
+    "title": "OpenVLA 与 OpenVLA-OFT：VLA 不等于离散动作 Token",
+    "url": "2026/07/27/study_note/vla-world-model/08-openvla-and-openvla-oft/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:41:00",
+    "category": "具身智能",
+    "tags": [
+      "OpenVLA",
+      "OpenVLA-OFT",
+      "LoRA"
+    ],
+    "summary": "OpenVLA 提供开放的 VLA 基线，便于研究数据转换、微调和跨任务评估；OpenVLA-OFT 则聚焦把 VLA 动作接口改造成更适于高效、连续控制的配方。 需要了解 VLM token 接口、动作量化和 LoRA；见 06 与 07。",
+    "readingTime": 7
+  },
+  {
+    "title": "从 RT-1 到 RT-2：VLA 如何把网络语义带进机器人动作",
+    "url": "2026/07/27/study_note/vla-world-model/07-from-rt1-to-rt2/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:40:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "RT-1",
+      "RT-2",
+      "PaLM-E"
+    ],
+    "summary": "用一条技术脉络区分三件事：RT-1 的大规模真实机器人控制、PaLM-E 的具身多模态语言模型、RT-2 的视觉—语言—动作联合学习。它们不是同一个系统的简单参数升级。 阅读本篇前应理解 token、因果序列和离散/连续动作差异，见 06。",
+    "readingTime": 8
+  },
+  {
+    "title": "从相机图像到机器人 Token：ViT、Transformer 与 VLM 的可跟做基础",
+    "url": "2026/07/27/study_note/vla-world-model/06-transformer-and-vlm-basics/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:39:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "Transformer",
+      "PyTorch",
+      "ViT",
+      "VLM"
+    ],
+    "summary": "本篇只解决一件事： 机器人工作台上的一张相机图像，怎样变成 VLA 可以与语言、关节状态一起处理的 token？ 桌面上有一个红色方块、一只夹爪和一个蓝色盒子。指令是“把红色方块放进蓝色盒子”。",
+    "readingTime": 10
+  },
+  {
+    "title": "Diffusion Policy：从两条可行轨迹到一段可执行的 Action Chunk",
+    "url": "2026/07/27/study_note/vla-world-model/05-diffusion-policy/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:38:00",
+    "category": "具身智能",
+    "tags": [
+      "Action Chunk",
+      "机器人控制",
+      "Diffusion Policy",
+      "PyTorch"
+    ],
+    "summary": "本篇解决一个反直觉问题： 当“从左绕”和“从右绕”都正确时，L2 回归出的中间动作反而可能撞上障碍。 固定相机看到红方块、蓝盒与中间的水杯。专家 A 从水杯左侧绕过，专家 B 从右侧绕过；两者都把方块送进盒子。",
+    "readingTime": 6
+  },
+  {
+    "title": "ACT 与 Action Chunk：用 100 步轨迹学习双臂协同，但只执行前 10 步",
+    "url": "2026/07/27/study_note/vla-world-model/04-act-and-action-chunking/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:37:00",
+    "category": "具身智能",
+    "tags": [
+      "ACT",
+      "Action Chunk",
+      "Transformer",
+      "机器人控制"
+    ],
+    "summary": "本篇解决一个部署误区： 模型一次预测 100 步动作，不表示机器人要开环执行 100 步。 设双臂每个时刻输出 14 维控制量：左右各 6 维末端增量加 1 维夹爪命令。单步策略看到轻微的相机噪声时，下一帧动作会变；左右手独立的小误差会把托盘扭歪。",
+    "readingTime": 6
+  },
+  {
+    "title": "机器人数据与动作表示：一条示教怎样成为不会在实机上翻译错的训练样本",
+    "url": "2026/07/27/study_note/vla-world-model/03-robot-data-and-action-representation/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:36:00",
+    "category": "具身智能",
+    "tags": [
+      "PyTorch",
+      "机器人数据",
+      "坐标系",
+      "时间同步"
+    ],
+    "summary": "模型只看见浮点数组； [7] 到底是关节角、末端增量还是夹爪力，必须由数据契约明确。 相机在机器人右前方。训练数据把末端增量写成基座坐标系： Δx_B=+0.02 m 表示向机器人前方移动 2 cm。部署端却把同一数组解释成相机坐标系。",
+    "readingTime": 8
+  },
+  {
+    "title": "行为克隆与 DAgger：为什么离线准确的策略会在机器人上失效",
+    "url": "2026/07/27/study_note/vla-world-model/02-behavior-cloning-and-dagger/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:35:00",
+    "category": "具身智能",
+    "tags": [
+      "模仿学习",
+      "Behavior Cloning",
+      "DAgger"
+    ],
+    "summary": "行为克隆是让机器人“照着示教做”；DAgger 是承认机器人会做偏，并专门教它“偏了以后怎么回来”。 人示教时，夹爪总在积木正上方 3 mm 内：下降、闭夹爪、抬起。训练后的模型在离线验证中动作误差很小。 真机上，外参的细微误差让夹爪初始偏右 5 mm。",
+    "readingTime": 9
+  },
+  {
+    "title": "机器人策略基础：先把观测、状态、动作与闭环讲明白",
+    "url": "2026/07/27/study_note/vla-world-model/01-robot-policy-basics/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:34:00",
+    "category": "具身智能",
+    "tags": [
+      "机器人",
+      "Policy",
+      "控制"
+    ],
+    "summary": "这一篇不急着讲某个最新模型。先把最基础的问题讲透：当我们说“机器人看见杯子后去抓它”，程序里究竟有哪些量？谁负责理解画面，谁决定下一步，谁保证电机真的安全地动起来？ 假设桌上有红色积木，机械臂要把它放进蓝色盒子。",
+    "readingTime": 10
+  },
+  {
+    "title": "VLA 与世界模型入门：从模仿学习到具身智能的完整路线",
+    "url": "2026/07/27/study_note/vla-world-model/00-learning-roadmap/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:33:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "世界模型",
+      "学习路线"
+    ],
+    "summary": "VLA（Vision-Language-Action，视觉—语言—动作）把图像、语言和机器人状态映射为动作；世界模型则学习“状态和动作之后会发生什么”。前者主要回答“现在怎么做”，后者可回答“这样做之后会怎样”。",
+    "readingTime": 4
+  },
+  {
+    "title": "从机器人模仿学习到 VLA 与世界模型：系列导航",
+    "url": "2026/07/27/study_note/vla-world-model/README/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:32:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "世界模型"
+    ],
+    "summary": "面向具备 Python、PyTorch、ROS 2、RGB-D 与机器人感知经验的学习者。本系列刻意不重复讲相机几何、点云或 6D 位姿估计；它把这些能力视为策略输入链路的一部分，讨论如何让机器人在闭环中输出可靠动作。 入口： 学习路线总览；查阅： 术语表。",
+    "readingTime": 1
+  },
+  {
+    "title": "VLA 学习指南：从模仿学习到世界模型",
+    "url": "2026/07/27/study_note/VLA学习指南/",
+    "date": "2026-07-27",
+    "publishedAt": "2026-07-27T17:31:00",
+    "category": "具身智能",
+    "tags": [
+      "VLA",
+      "模仿学习",
+      "世界模型",
+      "机器人"
+    ],
+    "summary": "这是一套面向已有机器人感知基础读者的中文学习系列。它从“观测如何变成动作”讲起，逐步进入行为克隆、ACT、Diffusion Policy、VLA、世界模型与真实部署；重点不是背模型名，而是能读懂数据、训练与控制代码。 从 学习路线总览 开始，或直接进入 术语表。",
+    "readingTime": 1
+  },
+  {
+    "title": "GDRNPP指南",
+    "url": "2026/07/23/study_note/GDRNPP指南/",
+    "date": "2026-07-23",
+    "publishedAt": "2026-07-23T20:35:00",
+    "category": "学习笔记",
+    "tags": [
+      "机器人抓取",
+      "6D位姿估计",
+      "GDRNPP"
+    ],
+    "summary": "实习期间做了6D位姿估计相关的工作，主要内容是使用GDRNPP来对箱子这种刚性物体做6D位姿估计，为机器人抓取提供目标位姿。 6D 位姿由三维旋转和三维平移组成： 其中， R 是 3×3 旋转矩阵，描述箱子朝向；",
+    "readingTime": 12
+  },
+  {
+    "title": "通讯协议",
+    "url": "2026/03/08/study_note/通讯协议/",
+    "date": "2026-03-08",
+    "publishedAt": "2026-03-08T12:31:00",
+    "category": "学习笔记",
+    "tags": [
+      "嵌入式",
+      "通讯协议"
+    ],
+    "summary": "在嵌入式系统中，通讯协议是确保不同设备之间能够有效、可靠地交换数据的关键。本文将深入探讨常见的嵌入式通讯协议，包括它们的特点、应用场景以及实现细节。“熟悉常见通讯协议”是硬指标。",
+    "readingTime": 17
+  },
+  {
+    "title": "STM32标准库",
+    "url": "2026/02/22/study_note/STM32标准库/",
+    "date": "2026-02-22",
+    "publishedAt": "2026-02-22T20:24:00",
+    "category": "学习笔记",
+    "tags": [
+      "STM32",
+      "标准库"
+    ],
+    "summary": "Start 文件夹存放1启动文件，不同型号选择不同的启动文件；2-3是内核的寄存器描述函数；4是配置寄存器和对应地址的；5-6是用来配置时钟的。复制过来的文件要 Add Files to Group XXX。 User 文件夹存放用户代码， main.c 是主函数。",
+    "readingTime": 30
+  },
+  {
+    "title": "已知相机位姿情况下的colmap稀疏或稠密重建",
+    "url": "2025/11/28/study_note/已知位姿下的colmap重建/",
+    "date": "2025-11-28",
+    "publishedAt": "2025-11-28T22:38:00",
+    "category": "学习笔记",
+    "tags": [
+      "colmap 三维重建"
+    ],
+    "summary": "首先在官网上下载需要版本的 colmap，最好是cuda版本，可以利用GPU加速。 解压后找到colmap.bat文件双击即可打开GUI界面。 这里建议把colmap的路径添加到环境变量中，方便在cmd或powershell中直接使用colmap命令。",
+    "readingTime": 5
+  },
+  {
+    "title": "50系显卡的3DGS基础环境配置编译diff-gaussian-rasterization和simple-knn",
+    "url": "2025/11/14/study_note/3DGS基础环境配置/",
+    "date": "2025-11-14",
+    "publishedAt": "2025-11-14T15:44:00",
+    "category": "学习笔记",
+    "tags": [
+      "虚拟环境"
+    ],
+    "summary": "在50系显卡下跑深度学习代码配置环境时必须要很高的pytorch(2.x)和cuda(12.x)以上，但是现在很多扩展包并不支持。 在配置3DGS项目环境的时候，需要编译diff-gaussian-rasterization和simple-knn这两个扩展包，但是代码里写…",
+    "readingTime": 7
+  },
+  {
+    "title": "5090下pytorch安装",
+    "url": "2025/11/14/study_note/5090下pytorch安装/",
+    "date": "2025-11-14",
+    "publishedAt": "2025-11-14T11:11:00",
+    "category": "学习笔记",
+    "tags": [
+      "虚拟环境"
+    ],
+    "summary": "2.7版本的较为稳定太高有些不兼容 因为网络问题下载比较慢的，可以通过下面网站搜索对应版本的.whl文件安装 https://download.pytorch.org/whl/torch/ 下载完成后，安装： 把 /path/to/pytorch 替换成自己的实际路径即可…",
+    "readingTime": 2
+  },
+  {
+    "title": "论文泛读之4K4D",
+    "url": "2025/11/12/papers_note/4K4D/",
+    "date": "2025-11-12",
+    "publishedAt": "2025-11-12T09:37:00",
+    "category": "论文笔记",
+    "tags": [
+      "3DGS",
+      "4DGS"
+    ],
+    "summary": "使用点云建模动态场景 4D嵌入–使用K-Plane作为4D特征场： x= ( x , y , z ) 是输入点。 几何建模–基于粗略点云，动态场景的几何模型通过在每个点学习3个特征向量表示：位置 p、半径 r 和密度 σ。",
+    "readingTime": 8
+  },
+  {
+    "title": "论文泛读之RT_4DGS",
+    "url": "2025/11/11/papers_note/RT_4DGS/",
+    "date": "2025-11-11",
+    "publishedAt": "2025-11-11T21:28:00",
+    "category": "论文笔记",
+    "tags": [
+      "3DGS",
+      "4DGS"
+    ],
+    "summary": "pi ( u , v , t ) 表示像素 (u,v) 处第 i 个高斯在时间 t 的概率密度。 联合分布可以分为边缘分布和条件分布的乘积： 这里 假设 (u,v) 和 t 是独立的 ,于是上面的式子就变成： 接下来就是如何表示4DGS： μt 代表了这个 4D 高斯基元…",
+    "readingTime": 3
+  },
+  {
+    "title": "论文泛读之4DGS",
+    "url": "2025/11/11/papers_note/4DGS/",
+    "date": "2025-11-11",
+    "publishedAt": "2025-11-11T15:08:00",
+    "category": "论文笔记",
+    "tags": [
+      "3DGS",
+      "4DGS"
+    ],
+    "summary": "个人感觉和NeRF那一套方法有点像，NeRF是将场景信息存储在MLP中，4DGS是将运动规律存储在MLP中，Deformable 3DGS是只用了MLP，本文多用了多分辨率平面结构加速收敛也像NeRF后面的发展。",
+    "readingTime": 3
+  },
+  {
+    "title": "论文泛读之Deformable 3DGS",
+    "url": "2025/11/10/papers_note/Deformable_3DGS/",
+    "date": "2025-11-10",
+    "publishedAt": "2025-11-10T21:34:00",
+    "category": "论文笔记",
+    "tags": [
+      "3DGS",
+      "4DGS"
+    ],
+    "summary": "作者未使用NeRF中常用的参数编码 (网格、平面结构) 来编码场景加速收敛，原因是因为这些编码方式是低秩的，而动态场景是高秩的。 Δ X ( i ) = F θ ( γ ( sg ( x )) , γ ( t ) + X ( i ) ) , = N ( 0 , 1 ) ⋅…",
+    "readingTime": 2
+  },
+  {
+    "title": "为什么 keil 开发不同型号单片机需要下载对应支持包",
+    "url": "2025/10/27/study_note/支持包解释/",
+    "date": "2025-10-27",
+    "publishedAt": "2025-10-27T23:01:00",
+    "category": "学习笔记",
+    "tags": [
+      "嵌入式",
+      "单片机"
+    ],
+    "summary": "Keil 的“支持包”就是让 Keil 能认出、支持某个单片机（MCU）所需的一整套配置文件和驱动。 也就是说： 支持包 = 让 Keil “懂得”你这颗芯片的“语言”的工具包。",
+    "readingTime": 1
+  }
+]
