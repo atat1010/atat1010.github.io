@@ -562,19 +562,19 @@
       header.dataset.v3Unified = "true";
       header.innerHTML =
         '<div class="site-bound header-inner">' +
-          '<a class="wordmark" href="/#articles" aria-label="啦啦啦，首页">' +
+          '<a class="wordmark" href="/" aria-label="啦啦啦，首页">' +
             '<span class="brand-mark-dot" aria-hidden="true"></span>' +
             '<span>啦啦啦</span>' +
           '</a>' +
           '<div class="header-right">' +
             '<nav class="unified-nav" aria-label="主导航">' +
-              '<a href="/#articles" aria-current="page">文章</a>' +
+              '<a href="/" aria-current="page">文章</a>' +
               '<a href="/#archive">归档</a>' +
               '<a href="/#topics">专题</a>' +
               '<a href="/about/">关于</a>' +
             '</nav>' +
             '<div class="header-actions">' +
-              '<a class="search-trigger" href="/#articles" aria-label="前往首页搜索">' +
+              '<a class="search-trigger" href="/" aria-label="前往首页搜索">' +
                 '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
                 '<span class="search-trigger-label">搜索</span>' +
                 '<kbd aria-hidden="true">⌘K</kbd>' +
@@ -596,7 +596,7 @@
 
     const back = document.querySelector(".back-link");
     if (back) {
-      back.href = "/#articles";
+      back.href = "/";
       back.innerHTML = '<span class="back-arrow" aria-hidden="true">←</span>返回文章';
     }
   }

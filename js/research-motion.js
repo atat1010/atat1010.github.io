@@ -65,13 +65,13 @@
     header.id = 'v3-site-header';
     header.innerHTML =
       '<div class="v3-wrap v3-header-inner">' +
-        '<a class="v3-brand" href="/#articles" aria-label="啦啦啦，首页">' +
+        '<a class="v3-brand" href="/" aria-label="啦啦啦，首页">' +
           '<span class="v3-brand-dot" aria-hidden="true"></span>' +
           '<span>啦啦啦</span>' +
         '</a>' +
         '<div class="v3-header-right">' +
           '<nav class="v3-nav" aria-label="主导航">' +
-            '<a href="/#articles"' + (isArticles ? ' aria-current="page"' : '') + '>文章</a>' +
+            '<a href="/"' + (isArticles ? ' aria-current="page"' : '') + '>文章</a>' +
             '<a href="/#archive"' + (isArchive ? ' aria-current="page"' : '') + '>归档</a>' +
             '<a href="/#topics"' + (isTopics ? ' aria-current="page"' : '') + '>专题</a>' +
             '<a href="/about/"' + (isAbout ? ' aria-current="page"' : '') + '>关于</a>' +
@@ -138,7 +138,7 @@
     if (!heroContent || heroContent.querySelector('.v3-back-link')) return;
     var back = document.createElement('a');
     back.className = 'v3-back-link';
-    back.href = '/#articles';
+    back.href = '/';
     back.innerHTML = '<span class="v3-back-arrow" aria-hidden="true">←</span><span>返回文章</span>';
     heroContent.prepend(back);
   }
