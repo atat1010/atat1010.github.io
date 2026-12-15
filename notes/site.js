@@ -114,8 +114,10 @@
     toggle.addEventListener("click", () => {
       const next = currentTheme() === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
+      document.documentElement.setAttribute("data-user-color-scheme", next);
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
+        localStorage.setItem("Fluid_Color_Scheme", next);
       } catch {
         // 隐私模式或受限 iframe 下静默忽略存储异常
       }
@@ -553,6 +555,53 @@
     }
   }
 
+  function initUnifiedPublicChrome() {
+    if (isEmbedded) return;
+    const header = document.querySelector(".site-header");
+    if (header && !header.dataset.v3Unified) {
+      header.dataset.v3Unified = "true";
+      header.innerHTML =
+        '<div class="site-bound header-inner">' +
+          '<a class="wordmark" href="/#articles" aria-label="啦啦啦，首页">' +
+            '<span class="brand-mark-dot" aria-hidden="true"></span>' +
+            '<span>啦啦啦</span>' +
+          '</a>' +
+          '<div class="header-right">' +
+            '<nav class="unified-nav" aria-label="主导航">' +
+              '<a href="/#articles" aria-current="page">文章</a>' +
+              '<a href="/#archive">归档</a>' +
+              '<a href="/#topics">专题</a>' +
+              '<a href="/about/">关于</a>' +
+            '</nav>' +
+            '<div class="header-actions">' +
+              '<a class="search-trigger" href="/#articles" aria-label="前往首页搜索">' +
+                '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><path d="M20 20l-3.6-3.6"></path></svg>' +
+                '<span class="search-trigger-label">搜索</span>' +
+                '<kbd aria-hidden="true">⌘K</kbd>' +
+              '</a>' +
+              '<button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">' +
+                '<svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>' +
+                '<svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      const syncScroll = () => {
+        header.dataset.scrolled = window.scrollY > 12 ? "true" : "false";
+      };
+      window.addEventListener("scroll", syncScroll, { passive: true });
+      syncScroll();
+    }
+
+    const back = document.querySelector(".back-link");
+    if (back) {
+      back.href = "/#articles";
+      back.innerHTML = '<span class="back-arrow" aria-hidden="true">←</span>返回文章';
+    }
+  }
+
+  initUnifiedPublicChrome();
   initThemeToggle();
   initHomeCatalog();
   initArticleEnhancements();

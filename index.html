@@ -8,6 +8,9 @@
   <meta name="description" content="啦啦啦的研究与工程笔记，记录具身智能、VLA、世界模型、3DGS 与机器人实践。">
   <title>啦啦啦</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&display=swap">
   <script>
     const themeKey = 'yejian-public-theme';
     const legacyThemeKey = 'Fluid_Color_Scheme';
@@ -30,9 +33,12 @@
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
 
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#articles" aria-label="啦啦啦，首页">啦啦啦</a>
+      <a class="brand" href="#articles" aria-label="啦啦啦，首页">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>啦啦啦</span>
+      </a>
       <div class="header-right">
         <nav id="navigation" aria-label="主导航">
           <a href="#articles" aria-current="page">文章</a>
@@ -47,16 +53,16 @@
             type="button"
             aria-controls="search-modal"
             aria-expanded="false"
-            aria-keyshortcuts="/ Control+k"
-            aria-label="搜索文章（快捷键 / 或 Ctrl+K）"
-            title="搜索文章（/ 或 Ctrl+K）"
+            aria-keyshortcuts="/ Control+k Meta+k"
+            aria-label="搜索文章（快捷键 Ctrl+K 或 /）"
+            title="搜索文章（Ctrl+K 或 /）"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7.5"></circle>
               <path d="M20 20l-3.6-3.6"></path>
             </svg>
             <span class="search-trigger-label">搜索</span>
-            <kbd aria-hidden="true">/</kbd>
+            <kbd aria-hidden="true">⌘K</kbd>
           </button>
           <button
             id="theme-toggle"
@@ -65,10 +71,10 @@
             aria-label="切换明暗主题"
             title="切换明暗主题"
           >
-            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"></path>
             </svg>
-            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
             </svg>
@@ -81,7 +87,14 @@
   <main class="wrap" id="main" tabindex="-1">
     <section id="intro" class="intro" aria-label="站点简介">
       <h1 class="visually-hidden">啦啦啦 — 研究与工程笔记</h1>
-      <p>记录具身智能、VLA、世界模型与 3DGS 的研究笔记，以及机器人与嵌入式工程实践。</p>
+      <p class="intro-lead">记录具身智能、VLA、世界模型与 3DGS 的研究笔记，以及机器人与嵌入式工程实践。</p>
+      <div class="intro-meta">
+        <span id="intro-count">33 篇笔记</span>
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span>具身智能 / VLA / World Model / 3DGS</span>
+        <span class="meta-dot meta-dot-trailing" aria-hidden="true">·</span>
+        <a href="https://github.com/atat1010" target="_blank" rel="noopener">GitHub <span class="ext-arrow" aria-hidden="true">↗</span></a>
+      </div>
     </section>
 
     <section class="feed-section" aria-labelledby="view-heading">
@@ -94,12 +107,13 @@
   </main>
 
   <footer class="wrap site-footer">
-    <span class="footer-brand">啦啦啦</span>
+    <span class="footer-brand">啦啦啦 <span class="meta-dot" aria-hidden="true">·</span> <span class="footer-year">© 2026</span></span>
     <div class="footer-links">
-      <a href="https://github.com/atat1010" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/atat1010" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       <a href="./notes/">页间笔记</a>
       <a href="./archives/">旧站归档</a>
       <a href="./links/">友链</a>
+      <button id="back-to-top" class="footer-top-btn" type="button" aria-label="回到顶部">回到顶部 <span aria-hidden="true">↑</span></button>
     </div>
   </footer>
 
@@ -107,7 +121,7 @@
     <div class="search-backdrop" id="search-backdrop"></div>
     <div class="search-dialog">
       <div class="search-input-row" role="search">
-        <svg class="search-input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="search-input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7.5"></circle>
           <path d="M20 20l-3.6-3.6"></path>
         </svg>

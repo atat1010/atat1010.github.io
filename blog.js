@@ -1,6 +1,8 @@
 'use strict';
 
+const siteHeader = document.querySelector('#site-header');
 const intro = document.querySelector('#intro');
+const introCount = document.querySelector('#intro-count');
 const heading = document.querySelector('#view-heading');
 const filterBar = document.querySelector('#filter-bar');
 const content = document.querySelector('#content');
@@ -14,6 +16,7 @@ const queryField = document.querySelector('#query');
 const searchResults = document.querySelector('#search-results');
 const searchMeta = document.querySelector('#search-meta');
 const themeToggle = document.querySelector('#theme-toggle');
+const backToTop = document.querySelector('#back-to-top');
 
 const sources = ['./legacy-posts.json', './notes/notes.json'].map(url => ({ url, pending: true, posts: [] }));
 const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'sentence' });
@@ -25,6 +28,7 @@ let composing = false;
 let query = '';
 let activeResultIndex = 0;
 let previousFocus = null;
+let hasAnimatedInitialFeed = false;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -163,6 +167,57 @@ function dateLabel(date, compact = false) {
   return label;
 }
 
+/* Sliding hover pill controller for any list */
+function attachSlidingHover(list, rowSelector) {
+  const pill = element('div', '', 'hover-pill');
+  pill.setAttribute('aria-hidden', 'true');
+  list.prepend(pill);
+
+  function moveTo(row) {
+    if (!row) return;
+    const listRect = list.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    pill.style.transform = `translateY(${rowRect.top - listRect.top}px)`;
+    pill.style.height = `${rowRect.height}px`;
+    pill.classList.add('is-visible');
+  }
+
+  list.addEventListener('pointerover', event => {
+    const row = event.target.closest(rowSelector);
+    if (row && list.contains(row)) {
+      moveTo(row);
+    }
+  });
+
+  list.addEventListener('pointerleave', () => {
+    pill.classList.remove('is-visible');
+  });
+
+  list.addEventListener('focusin', event => {
+    const row = event.target.closest(rowSelector);
+    if (row && list.contains(row)) {
+      moveTo(row);
+    }
+  });
+
+  list.addEventListener('focusout', event => {
+    if (!list.contains(event.relatedTarget)) {
+      pill.classList.remove('is-visible');
+    }
+  });
+}
+
+/* Sliding filter bar indicator */
+function syncFilterIndicator() {
+  const indicator = filterBar.querySelector('.filter-indicator');
+  const active = filterBar.querySelector('.filter-tab[aria-pressed="true"]');
+  if (!indicator || !active) return;
+  indicator.style.width = `${active.offsetWidth}px`;
+  indicator.style.height = `${active.offsetHeight}px`;
+  indicator.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+  indicator.classList.add('is-ready');
+}
+
 function renderFilterBar(allPosts) {
   const counts = new Map();
   for (const post of allPosts) {
@@ -175,87 +230,145 @@ function renderFilterBar(allPosts) {
     return;
   }
   const categories = [...counts.keys()].sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b, 'zh-CN'));
-  const tabs = ['', ...categories].map(cat => {
-    const btn = element('button', cat || '全部', 'filter-tab');
-    btn.type = 'button';
-    btn.dataset.category = cat;
-    btn.setAttribute('aria-pressed', String(cat === activeCategory));
-    return btn;
-  });
-  filterBar.replaceChildren(...tabs);
+  const existingKeys = Array.from(filterBar.querySelectorAll('.filter-tab')).map(b => b.dataset.category);
+  const nextKeys = ['', ...categories];
+  const sameStructure = existingKeys.length === nextKeys.length && existingKeys.every((k, i) => k === nextKeys[i]);
+
+  if (sameStructure) {
+    for (const btn of filterBar.querySelectorAll('.filter-tab')) {
+      const cat = btn.dataset.category || '';
+      btn.setAttribute('aria-pressed', String(cat === activeCategory));
+      const countNode = btn.querySelector('.filter-tab-count');
+      if (countNode) countNode.textContent = String(cat ? counts.get(cat) : allPosts.length);
+    }
+  } else {
+    const indicator = element('span', '', 'filter-indicator');
+    indicator.setAttribute('aria-hidden', 'true');
+    const tabs = nextKeys.map(cat => {
+      const btn = element('button', '', 'filter-tab');
+      btn.type = 'button';
+      btn.dataset.category = cat;
+      btn.setAttribute('aria-pressed', String(cat === activeCategory));
+      btn.append(
+        element('span', cat || '全部'),
+        element('span', String(cat ? counts.get(cat) : allPosts.length), 'filter-tab-count')
+      );
+      return btn;
+    });
+    filterBar.replaceChildren(indicator, ...tabs);
+  }
   filterBar.hidden = false;
+  requestAnimationFrame(syncFilterIndicator);
+}
+
+function groupByYear(posts) {
+  const groups = [];
+  for (const post of posts) {
+    const year = post.date ? post.date.slice(0, 4) : '未归档';
+    const last = groups[groups.length - 1];
+    if (!last || last.year !== year) {
+      groups.push({ year, posts: [post] });
+    } else {
+      last.posts.push(post);
+    }
+  }
+  return groups;
 }
 
 function renderFeed(posts) {
-  let currentYear = '';
-  let group = null;
-  let list = null;
+  const shouldStagger = !hasAnimatedInitialFeed && posts.length > 0;
+  let globalIndex = 0;
 
-  for (const post of posts) {
-    const year = post.date ? post.date.slice(0, 4) : '未归档';
-    if (year !== currentYear) {
-      currentYear = year;
-      group = element('section', '', 'year-group');
-      group.append(element('h3', year, 'year-heading'));
-      list = element('ul', '', 'post-list');
-      group.append(list);
-      content.append(group);
+  for (const { year, posts: yearPosts } of groupByYear(posts)) {
+    const group = element('section', '', 'year-group');
+    const yearHeader = element('div', '', 'year-header');
+    yearHeader.append(
+      element('h3', year, 'year-heading'),
+      element('span', '', 'year-rule'),
+      element('span', `${yearPosts.length} 篇`, 'year-count')
+    );
+    group.append(yearHeader);
+
+    const list = element('ul', '', 'post-list');
+    for (const post of yearPosts) {
+      const li = element('li', '', 'post-item');
+      if (shouldStagger && globalIndex < 12) {
+        li.classList.add('is-stagger');
+        li.style.setProperty('--stagger-delay', `${Math.min(globalIndex * 28, 260)}ms`);
+      }
+      globalIndex++;
+
+      const row = element('a', '', 'post-row');
+      row.href = post.url;
+
+      const head = element('div', '', 'post-row-head');
+      head.append(element('span', post.title, 'post-title'));
+
+      const meta = element('span', '', 'post-meta');
+      if (post.category) meta.append(element('span', post.category, 'post-cat'));
+      if (post.date) meta.append(dateLabel(post.date, true));
+      const arrow = element('span', '→', 'post-arrow');
+      arrow.setAttribute('aria-hidden', 'true');
+      meta.append(arrow);
+
+      head.append(meta);
+      row.append(head);
+
+      if (post.summary) {
+        row.append(element('p', post.summary, 'post-summary'));
+      }
+
+      li.append(row);
+      list.append(li);
     }
 
-    const li = element('li', '', 'post-item');
-    const row = element('a', '', 'post-row');
-    row.href = post.url;
+    attachSlidingHover(list, '.post-row');
+    group.append(list);
+    content.append(group);
+  }
 
-    const head = element('div', '', 'post-row-head');
-    head.append(element('span', post.title, 'post-title'));
-
-    const meta = element('span', '', 'post-meta');
-    if (post.category) meta.append(element('span', post.category, 'post-cat'));
-    if (post.date) meta.append(dateLabel(post.date, true));
-    if (meta.childNodes.length) head.append(meta);
-    row.append(head);
-
-    if (post.summary) {
-      row.append(element('p', post.summary, 'post-summary'));
-    }
-
-    li.append(row);
-    list.append(li);
+  if (shouldStagger) {
+    hasAnimatedInitialFeed = true;
   }
 }
 
 function renderArchive(posts) {
-  let currentYear = '';
-  let group = null;
-  let list = null;
+  for (const { year, posts: yearPosts } of groupByYear(posts)) {
+    const group = element('section', '', 'year-group');
+    const yearHeader = element('div', '', 'year-header');
+    yearHeader.append(
+      element('h3', year, 'year-heading'),
+      element('span', '', 'year-rule'),
+      element('span', `${yearPosts.length} 篇`, 'year-count')
+    );
+    group.append(yearHeader);
 
-  for (const post of posts) {
-    const year = post.date ? post.date.slice(0, 4) : '未归档';
-    if (year !== currentYear) {
-      currentYear = year;
-      group = element('section', '', 'year-group');
-      group.append(element('h3', year, 'year-heading'));
-      list = element('ul', '', 'archive-list');
-      group.append(list);
-      content.append(group);
+    const list = element('ul', '', 'archive-list');
+    for (const post of yearPosts) {
+      const li = element('li', '', 'archive-item');
+      const row = element('a', '', 'archive-row');
+      row.href = post.url;
+
+      if (post.date) {
+        const t = element('time', post.date.slice(5));
+        t.dateTime = post.date;
+        row.append(t);
+      } else {
+        row.append(element('span', '—'));
+      }
+      row.append(element('span', post.title, 'archive-title'));
+      row.append(post.category ? element('span', post.category, 'archive-cat') : element('span'));
+      const arrow = element('span', '→', 'post-arrow');
+      arrow.setAttribute('aria-hidden', 'true');
+      row.append(arrow);
+
+      li.append(row);
+      list.append(li);
     }
 
-    const li = element('li', '', 'archive-item');
-    const row = element('a', '', 'archive-row');
-    row.href = post.url;
-
-    if (post.date) {
-      const t = element('time', post.date.slice(5));
-      t.dateTime = post.date;
-      row.append(t);
-    } else {
-      row.append(element('span', '—'));
-    }
-    row.append(element('span', post.title, 'archive-title'));
-    if (post.category) row.append(element('span', post.category, 'archive-cat'));
-
-    li.append(row);
-    list.append(li);
+    attachSlidingHover(list, '.archive-row');
+    group.append(list);
+    content.append(group);
   }
 }
 
@@ -283,6 +396,10 @@ function render() {
   const { view, topic } = currentRoute();
   const allPosts = articles();
   let posts = allPosts;
+
+  if (introCount && allPosts.length) {
+    introCount.textContent = `${allPosts.length} 篇笔记`;
+  }
 
   const isHomeArticles = view === 'articles';
   intro.hidden = !isHomeArticles;
@@ -449,6 +566,30 @@ filterBar.addEventListener('click', event => {
   activeCategory = next === activeCategory ? '' : next;
   render();
 });
+
+window.addEventListener('resize', () => {
+  if (!filterBar.hidden) syncFilterIndicator();
+}, { passive: true });
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    if (!filterBar.hidden) syncFilterIndicator();
+  });
+}
+
+/* Header scroll glass transition */
+function syncHeaderScroll() {
+  if (!siteHeader) return;
+  siteHeader.dataset.scrolled = window.scrollY > 12 ? 'true' : 'false';
+}
+window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+syncHeaderScroll();
+
+if (backToTop) {
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
 
 searchToggle.addEventListener('click', () => (searchOpen ? closeSearch() : openSearch()));
 closeSearchBtn.addEventListener('click', () => closeSearch());
