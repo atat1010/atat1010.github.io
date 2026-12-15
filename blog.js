@@ -2,20 +2,29 @@
 
 const intro = document.querySelector('#intro');
 const heading = document.querySelector('#view-heading');
+const filterBar = document.querySelector('#filter-bar');
 const content = document.querySelector('#content');
 const status = document.querySelector('#status');
 const navigation = document.querySelector('#navigation');
-const searchPanel = document.querySelector('#search-panel');
+const searchModal = document.querySelector('#search-modal');
+const searchBackdrop = document.querySelector('#search-backdrop');
 const searchToggle = document.querySelector('#search-toggle');
+const closeSearchBtn = document.querySelector('#close-search');
 const queryField = document.querySelector('#query');
+const searchResults = document.querySelector('#search-results');
+const searchMeta = document.querySelector('#search-meta');
 const themeToggle = document.querySelector('#theme-toggle');
+
 const sources = ['./legacy-posts.json', './notes/notes.json'].map(url => ({ url, pending: true, posts: [] }));
 const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'sentence' });
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', ndash: '–', mdash: '—' };
+
+let activeCategory = '';
 let searchOpen = false;
 let composing = false;
 let query = '';
-let previousFocus;
+let activeResultIndex = 0;
+let previousFocus = null;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -88,11 +97,16 @@ function normalize(record) {
   const published = field(record, 'publishedAt');
   const date = parseDate(field(record, 'date')) || parseDate(published) || parseDate(field(record, 'updated'));
   const tags = field(record, 'tags');
-  const topics = new Set((Array.isArray(tags) ? tags : [tags]).map(string).filter(Boolean));
-  const category = string(field(record, 'category'));
+  const tagList = (Array.isArray(tags) ? tags : [tags]).map(string).filter(Boolean);
+  const topics = new Set(tagList);
+  const category = string(field(record, 'category')) || tagList[0] || '';
   if (category) topics.add(category);
   return {
-    title, url, date, topics,
+    title,
+    url,
+    date,
+    category,
+    topics,
     order: (parseDate(published) === date && string(published)) || date,
     summary: cleanSummary(field(record, 'summary'))
   };
@@ -111,6 +125,7 @@ function articles() {
         continue;
       }
       for (const topic of post.topics) existing.topics.add(topic);
+      existing.category ||= post.category;
       existing.summary ||= post.summary;
     }
   }
@@ -125,13 +140,6 @@ function currentRoute() {
     try { return { view: 'topics', topic: decodeURIComponent(hash.slice(7)) }; } catch {}
   }
   return { view: 'articles' };
-}
-
-function topicLink(topic, terms) {
-  const link = element('a');
-  link.href = '#topics/' + encodeURIComponent(topic);
-  highlight(link, topic, terms);
-  return link;
 }
 
 function highlight(node, text, terms = []) {
@@ -149,103 +157,153 @@ function highlight(node, text, terms = []) {
   node.append(text.slice(start));
 }
 
-function titleLink(post, terms) {
-  const link = element('a');
-  link.href = post.url;
-  highlight(link, post.title, terms);
-  return link;
-}
-
 function dateLabel(date, compact = false) {
-  const label = element('time', compact ? date.slice(5) : date);
+  const label = element('time', compact ? date.slice(5) : date, 'post-date');
   label.dateTime = date;
   return label;
 }
 
-function renderFeed(posts, terms) {
-  for (const post of posts) {
-    const article = element('article');
-    const title = element('h3');
-    title.append(titleLink(post, terms));
-    article.append(title);
-    if (post.summary) {
-      const summary = element('p', '', 'summary');
-      highlight(summary, post.summary, terms);
-      article.append(summary);
+function renderFilterBar(allPosts) {
+  const counts = new Map();
+  for (const post of allPosts) {
+    if (post.category) {
+      counts.set(post.category, (counts.get(post.category) || 0) + 1);
     }
-    const metadata = element('div', '', 'metadata');
-    if (post.date) metadata.append(dateLabel(post.date));
-    for (const topic of post.topics) metadata.append(topicLink(topic, terms));
-    if (metadata.childNodes.length) article.append(metadata);
-    content.append(article);
+  }
+  if (!counts.size) {
+    filterBar.hidden = true;
+    return;
+  }
+  const categories = [...counts.keys()].sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b, 'zh-CN'));
+  const tabs = ['', ...categories].map(cat => {
+    const btn = element('button', cat || '全部', 'filter-tab');
+    btn.type = 'button';
+    btn.dataset.category = cat;
+    btn.setAttribute('aria-pressed', String(cat === activeCategory));
+    return btn;
+  });
+  filterBar.replaceChildren(...tabs);
+  filterBar.hidden = false;
+}
+
+function renderFeed(posts) {
+  let currentYear = '';
+  let group = null;
+  let list = null;
+
+  for (const post of posts) {
+    const year = post.date ? post.date.slice(0, 4) : '未归档';
+    if (year !== currentYear) {
+      currentYear = year;
+      group = element('section', '', 'year-group');
+      group.append(element('h3', year, 'year-heading'));
+      list = element('ul', '', 'post-list');
+      group.append(list);
+      content.append(group);
+    }
+
+    const li = element('li', '', 'post-item');
+    const row = element('a', '', 'post-row');
+    row.href = post.url;
+
+    const head = element('div', '', 'post-row-head');
+    head.append(element('span', post.title, 'post-title'));
+
+    const meta = element('span', '', 'post-meta');
+    if (post.category) meta.append(element('span', post.category, 'post-cat'));
+    if (post.date) meta.append(dateLabel(post.date, true));
+    if (meta.childNodes.length) head.append(meta);
+    row.append(head);
+
+    if (post.summary) {
+      row.append(element('p', post.summary, 'post-summary'));
+    }
+
+    li.append(row);
+    list.append(li);
   }
 }
 
 function renderArchive(posts) {
-  let year;
-  let list;
+  let currentYear = '';
+  let group = null;
+  let list = null;
+
   for (const post of posts) {
-    const nextYear = post.date.slice(0, 4);
-    if (nextYear !== year) {
-      year = nextYear;
+    const year = post.date ? post.date.slice(0, 4) : '未归档';
+    if (year !== currentYear) {
+      currentYear = year;
+      group = element('section', '', 'year-group');
+      group.append(element('h3', year, 'year-heading'));
       list = element('ul', '', 'archive-list');
-      content.append(element('h3', year || '日期未记录', 'archive-year'), list);
+      group.append(list);
+      content.append(group);
     }
-    const row = element('li');
-    row.append(post.date ? dateLabel(post.date, true) : element('span'), titleLink(post));
-    list.append(row);
+
+    const li = element('li', '', 'archive-item');
+    const row = element('a', '', 'archive-row');
+    row.href = post.url;
+
+    if (post.date) {
+      const t = element('time', post.date.slice(5));
+      t.dateTime = post.date;
+      row.append(t);
+    } else {
+      row.append(element('span', '—'));
+    }
+    row.append(element('span', post.title, 'archive-title'));
+    if (post.category) row.append(element('span', post.category, 'archive-cat'));
+
+    li.append(row);
+    list.append(li);
   }
 }
 
 function renderTopics(posts) {
-  const topics = new Set(posts.flatMap(post => [...post.topics]));
+  const counts = new Map();
+  for (const post of posts) {
+    for (const topic of post.topics) {
+      counts.set(topic, (counts.get(topic) || 0) + 1);
+    }
+  }
   const list = element('ul', '', 'topic-list');
-  for (const topic of [...topics].sort((a, b) => a.localeCompare(b, 'zh-CN'))) {
+  const sorted = [...counts.keys()].sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b, 'zh-CN'));
+  for (const topic of sorted) {
     const item = element('li');
-    item.append(topicLink(topic));
+    const link = element('a', '', 'topic-link');
+    link.href = '#topics/' + encodeURIComponent(topic);
+    link.append(element('span', topic), element('span', String(counts.get(topic)), 'topic-count'));
+    item.append(link);
     list.append(item);
   }
   content.append(list);
 }
 
-function linkContext(link) {
-  if (!(link instanceof HTMLAnchorElement) || !content.contains(link)) return null;
-  return { href: link.href, article: link.closest('article')?.querySelector('h3 a').href };
-}
-
-function restoreLink(context, preventScroll) {
-  if (!context) return false;
-  for (const link of content.querySelectorAll('a')) {
-    const candidate = linkContext(link);
-    if (candidate.href === context.href && candidate.article === context.article) {
-      link.focus({ preventScroll });
-      return true;
-    }
-  }
-  return false;
-}
-
 function render() {
   const { view, topic } = currentRoute();
-  const terms = query.trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
-  let posts = articles();
+  const allPosts = articles();
+  let posts = allPosts;
 
-  intro.hidden = searchOpen || view !== 'articles';
-  heading.textContent = searchOpen ? '搜索结果' : topic || { articles: '文章', archive: '归档', topics: '专题' }[view];
-  heading.setAttribute('aria-level', searchOpen || view === 'articles' ? '2' : '1');
+  const isHomeArticles = view === 'articles';
+  intro.hidden = !isHomeArticles;
+  heading.textContent = topic || { articles: '文章', archive: '归档', topics: '专题' }[view];
+  heading.classList.toggle('is-quiet', isHomeArticles);
+
   for (const link of navigation.querySelectorAll('a[href^="#"]')) {
-    if (!searchOpen && link.hash === '#' + view) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
 
-  if (searchOpen && terms.length) {
-    const needles = terms.map(term => term.toLowerCase());
-    posts = posts.filter(post => {
-      const fields = [post.title, post.summary, ...post.topics].map(text => text.toLowerCase());
-      return needles.every(term => fields.some(text => text.includes(term)));
-    });
-  } else if (!searchOpen && topic) {
-    posts = posts.filter(post => post.topics.has(topic));
+  if (isHomeArticles) {
+    renderFilterBar(allPosts);
+    if (activeCategory) {
+      posts = posts.filter(post => post.category === activeCategory);
+    }
+  } else {
+    filterBar.hidden = true;
+    if (topic) {
+      posts = posts.filter(post => post.topics.has(topic));
+    }
   }
 
   const pending = sources.some(source => source.pending);
@@ -254,25 +312,257 @@ function render() {
   if (pending && !posts.length) messages.push('正在读取文章索引…');
   if (failures === sources.length && !posts.length) messages.push('文章索引暂时无法读取，可访问下方旧站归档。');
   else if (failures) messages.push('部分文章暂时无法读取。');
-  if (searchOpen && !terms.length) messages.push('输入关键词开始搜索。');
-  else if (!pending && !posts.length && failures !== sources.length) {
-    messages.push(searchOpen ? '没有匹配的文章。' : '暂无文章。');
-  } else if (searchOpen && posts.length) messages.push('找到 ' + posts.length + ' 篇文章。');
+  if (!pending && !posts.length && failures !== sources.length) messages.push('暂无文章。');
   status.textContent = messages.join(' ');
 
-  const focusedLink = linkContext(document.activeElement);
   content.replaceChildren();
-  if (searchOpen && !terms.length) return;
-  if (!searchOpen && topic) {
-    const back = element('a', '全部专题', 'topic-back');
+  if (topic) {
+    const back = element('a', '← 全部专题', 'topic-back');
     back.href = '#topics';
     content.append(back);
   }
-  if (searchOpen || view === 'articles' || topic) renderFeed(posts, searchOpen ? terms : []);
-  else if (view === 'archive') renderArchive(posts);
-  else if (posts.length) renderTopics(posts);
-  restoreLink(focusedLink, true);
+
+  if (isHomeArticles || topic) {
+    renderFeed(posts);
+  } else if (view === 'archive') {
+    renderArchive(posts);
+  } else if (posts.length) {
+    renderTopics(posts);
+  }
+
+  if (searchOpen) {
+    renderSearchResults();
+  }
 }
+
+/* Search Command Palette */
+function matchingPosts(terms) {
+  const all = articles();
+  if (!terms.length) return all.slice(0, 6);
+  const needles = terms.map(t => t.toLowerCase());
+  return all.filter(post => {
+    const fields = [post.title, post.summary, post.category, ...post.topics].map(t => t.toLowerCase());
+    return needles.every(term => fields.some(text => text.includes(term)));
+  });
+}
+
+function setActiveResult(index) {
+  const items = searchResults.querySelectorAll('.search-result-item');
+  if (!items.length) {
+    activeResultIndex = -1;
+    return;
+  }
+  activeResultIndex = (index + items.length) % items.length;
+  items.forEach((item, i) => {
+    const active = i === activeResultIndex;
+    item.classList.toggle('is-active', active);
+    item.setAttribute('aria-selected', String(active));
+    if (active) item.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+function renderSearchResults() {
+  const terms = query.trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
+  const results = matchingPosts(terms);
+  searchResults.replaceChildren();
+
+  if (!results.length) {
+    searchResults.append(element('div', '没有找到匹配的文章', 'search-empty'));
+    searchMeta.textContent = '0 篇匹配';
+    activeResultIndex = -1;
+    return;
+  }
+
+  if (!terms.length) {
+    searchResults.append(element('div', '最近文章', 'search-group-label'));
+  }
+
+  results.forEach((post, i) => {
+    const item = element('a', '', 'search-result-item');
+    item.href = post.url;
+    item.role = 'option';
+    item.dataset.index = String(i);
+
+    const head = element('div', '', 'search-result-head');
+    const title = element('span', '', 'search-result-title');
+    highlight(title, post.title, terms);
+    head.append(title);
+
+    const meta = element('span', '', 'search-result-meta');
+    if (post.category) meta.append(element('span', post.category));
+    if (post.date) {
+      const t = element('time', post.date);
+      t.dateTime = post.date;
+      meta.append(t);
+    }
+    head.append(meta);
+    item.append(head);
+
+    if (post.summary) {
+      const summary = element('div', '', 'search-result-summary');
+      highlight(summary, post.summary, terms);
+      item.append(summary);
+    }
+
+    searchResults.append(item);
+  });
+
+  searchMeta.textContent = terms.length
+    ? `找到 ${results.length} 篇文章`
+    : `共 ${articles().length} 篇文章`;
+  setActiveResult(0);
+}
+
+function openSearch() {
+  if (!searchOpen) {
+    previousFocus = document.activeElement;
+  }
+  searchOpen = true;
+  searchModal.hidden = false;
+  document.body.classList.add('modal-open');
+  searchToggle.setAttribute('aria-expanded', 'true');
+  renderSearchResults();
+  queryField.focus();
+  queryField.select();
+}
+
+function closeSearch(restoreFocus = true) {
+  if (!searchOpen) return;
+  searchOpen = composing = false;
+  query = '';
+  queryField.value = '';
+  searchModal.hidden = true;
+  document.body.classList.remove('modal-open');
+  searchToggle.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) {
+    const target = previousFocus && previousFocus.isConnected && previousFocus !== document.body
+      ? previousFocus
+      : searchToggle;
+    target.focus();
+  }
+}
+
+filterBar.addEventListener('click', event => {
+  const btn = event.target.closest('.filter-tab');
+  if (!btn || !filterBar.contains(btn)) return;
+  const next = btn.dataset.category || '';
+  activeCategory = next === activeCategory ? '' : next;
+  render();
+});
+
+searchToggle.addEventListener('click', () => (searchOpen ? closeSearch() : openSearch()));
+closeSearchBtn.addEventListener('click', () => closeSearch());
+searchBackdrop.addEventListener('click', () => closeSearch());
+
+searchResults.addEventListener('mousemove', event => {
+  const item = event.target.closest('.search-result-item');
+  if (!item) return;
+  const idx = Number(item.dataset.index);
+  if (Number.isFinite(idx) && idx !== activeResultIndex) {
+    setActiveResult(idx);
+  }
+});
+
+queryField.addEventListener('compositionstart', () => { composing = true; });
+queryField.addEventListener('compositionend', () => {
+  composing = false;
+  query = queryField.value;
+  renderSearchResults();
+});
+queryField.addEventListener('input', event => {
+  if (composing || event.isComposing) return;
+  query = queryField.value;
+  renderSearchResults();
+});
+
+queryField.addEventListener('keydown', event => {
+  if (composing || event.isComposing || event.keyCode === 229) return;
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    setActiveResult(activeResultIndex + 1);
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    setActiveResult(activeResultIndex - 1);
+  } else if (event.key === 'Enter') {
+    const active = searchResults.querySelector('.search-result-item.is-active');
+    if (active) {
+      event.preventDefault();
+      location.href = active.href;
+    }
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229) return;
+  if (event.key === 'Escape' && searchOpen) {
+    event.preventDefault();
+    closeSearch();
+    return;
+  }
+  const controlK = event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+  if (controlK) {
+    event.preventDefault();
+    if (searchOpen) closeSearch();
+    else openSearch();
+    return;
+  }
+  if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+  if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    openSearch();
+  }
+});
+
+function changeView() {
+  if (searchOpen) closeSearch(false);
+  render();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', () => {
+  if (location.hash !== '#main') changeView();
+});
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && link.hash === location.hash && link.hash !== '#main' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    changeView();
+  }
+});
+
+/* Theme toggle synchronized across homepage, Hexo pages, and Yejian notes */
+let sessionTheme;
+function updateThemeButton() {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const label = isDark ? '切换到浅色模式' : '切换到深色模式';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+  themeToggle.title = label;
+}
+
+themeToggle.addEventListener('click', () => {
+  sessionTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = sessionTheme;
+  document.documentElement.setAttribute('data-user-color-scheme', sessionTheme);
+  try {
+    localStorage.setItem(themeKey, sessionTheme);
+    localStorage.setItem(legacyThemeKey, sessionTheme);
+  } catch {}
+  updateThemeButton();
+});
+
+systemTheme.addEventListener('change', () => {
+  if (!sessionTheme) applyTheme();
+  updateThemeButton();
+});
+
+window.addEventListener('storage', event => {
+  if (event.key !== themeKey && event.key !== legacyThemeKey && event.key !== null) return;
+  sessionTheme = undefined;
+  applyTheme();
+  updateThemeButton();
+});
 
 async function loadSource(source) {
   try {
@@ -290,107 +580,9 @@ async function loadSource(source) {
   }
 }
 
-function openSearch() {
-  if (!searchOpen) {
-    const node = document.activeElement;
-    previousFocus = { node, link: linkContext(node) };
-  }
-  searchOpen = true;
-  searchPanel.hidden = false;
-  searchToggle.setAttribute('aria-expanded', 'true');
-  render();
-  queryField.focus();
-}
-
-function closeSearch() {
-  searchOpen = composing = false;
-  queryField.value = query = '';
-  searchPanel.hidden = true;
-  searchToggle.setAttribute('aria-expanded', 'false');
-}
-
-function dismissSearch() {
-  closeSearch();
-  render();
-  const node = previousFocus?.node;
-  const target = node?.isConnected && node !== document.body ? node : searchToggle;
-  if (!restoreLink(previousFocus?.link, false)) target.focus();
-}
-
-searchToggle.addEventListener('click', () => searchOpen ? dismissSearch() : openSearch());
-document.querySelector('#close-search').addEventListener('click', dismissSearch);
-queryField.addEventListener('compositionstart', () => { composing = true; });
-queryField.addEventListener('compositionend', () => {
-  composing = false;
-  query = queryField.value;
-  render();
-});
-queryField.addEventListener('input', event => {
-  if (composing || event.isComposing) return;
-  query = queryField.value;
-  render();
-});
-
-document.addEventListener('keydown', event => {
-  if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229) return;
-  if (event.key === 'Escape' && searchOpen) {
-    event.preventDefault();
-    dismissSearch();
-    return;
-  }
-  if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-  const slash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey;
-  const controlK = event.key.toLowerCase() === 'k' && event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
-  if (slash || controlK) {
-    event.preventDefault();
-    openSearch();
-  }
-});
-
-function changeView() {
-  if (searchOpen) closeSearch();
-  render();
-  heading.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-}
-
-window.addEventListener('hashchange', () => {
-  if (location.hash !== '#main') changeView();
-});
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href^="#"]');
-  if (link && link.hash === location.hash && link.hash !== '#main' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    changeView();
-  }
-});
-
-let sessionTheme;
-function updateThemeButton() {
-  themeToggle.textContent = document.documentElement.dataset.theme === 'dark' ? '浅色' : '深色';
-  themeToggle.setAttribute('aria-label', '切换到' + themeToggle.textContent + '主题');
-}
-themeToggle.addEventListener('click', () => {
-  sessionTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = sessionTheme;
-  try { localStorage.setItem(themeKey, sessionTheme); } catch {}
-  updateThemeButton();
-});
-systemTheme.addEventListener('change', () => {
-  if (!sessionTheme) applyTheme();
-  updateThemeButton();
-});
-window.addEventListener('storage', event => {
-  if (event.key !== themeKey && event.key !== null) return;
-  sessionTheme = undefined;
-  applyTheme();
-  updateThemeButton();
-});
-
 updateThemeButton();
 render();
 Promise.all(sources.map(loadSource)).then(async () => {
-  // Preserve the existing homepage excerpt when the notes index omits a summary.
   const note = articles().find(post => !post.summary && new URL(post.url).pathname.startsWith('/notes/'));
   if (!note) return;
   try {
@@ -402,9 +594,9 @@ Promise.all(sources.map(loadSource)).then(async () => {
     const summary = cleanSummary(excerpt);
     if (!summary) return;
     const original = sources.flatMap(source => source.posts).find(post => post.url === note.url);
-    original.summary = /[。！？.!?]$/u.test(summary) ? summary : summary + '。';
-    render();
-  } catch {
-    // The index remains usable when the optional excerpt is unavailable.
-  }
+    if (original) {
+      original.summary = /[。！？.!?]$/u.test(summary) ? summary : summary + '。';
+      render();
+    }
+  } catch {}
 });

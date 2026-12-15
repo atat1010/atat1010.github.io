@@ -6,16 +6,21 @@
   <meta name="color-scheme" content="light dark">
   <meta name="author" content="啦啦啦">
   <meta name="description" content="啦啦啦的研究与工程笔记，记录具身智能、VLA、世界模型、3DGS 与机器人实践。">
-  <title>啦啦啦 · 研究与工程笔记</title>
+  <title>啦啦啦</title>
   <link rel="icon" href="data:,">
   <script>
     const themeKey = 'yejian-public-theme';
+    const legacyThemeKey = 'Fluid_Color_Scheme';
     const systemTheme = matchMedia('(prefers-color-scheme: dark)');
     function applyTheme() {
       let stored;
-      try { stored = localStorage.getItem(themeKey); } catch {}
-      document.documentElement.dataset.theme = stored === 'dark' || stored === 'light'
+      try {
+        stored = localStorage.getItem(themeKey) || localStorage.getItem(legacyThemeKey);
+      } catch {}
+      const resolved = stored === 'dark' || stored === 'light'
         ? stored : systemTheme.matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.setAttribute('data-user-color-scheme', resolved);
     }
     applyTheme();
   </script>
@@ -24,49 +29,102 @@
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
+
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#articles" aria-label="啦啦啦，文章首页">啦啦啦</a>
-      <nav id="navigation" aria-label="主导航">
-        <a href="#articles" aria-current="page">文章</a>
-        <a href="#archive">归档</a>
-        <a href="#topics">专题</a>
-        <a href="./about/">关于</a>
-      </nav>
-      <div class="header-tools">
-        <button id="search-toggle" type="button" aria-controls="search-panel" aria-expanded="false" aria-keyshortcuts="/ Control+k">搜索 <kbd aria-hidden="true">/</kbd></button>
-        <button id="theme-toggle" type="button">主题</button>
+      <a class="brand" href="#articles" aria-label="啦啦啦，首页">啦啦啦</a>
+      <div class="header-right">
+        <nav id="navigation" aria-label="主导航">
+          <a href="#articles" aria-current="page">文章</a>
+          <a href="#archive">归档</a>
+          <a href="#topics">专题</a>
+          <a href="./about/">关于</a>
+        </nav>
+        <div class="header-tools">
+          <button
+            id="search-toggle"
+            class="search-trigger"
+            type="button"
+            aria-controls="search-modal"
+            aria-expanded="false"
+            aria-keyshortcuts="/ Control+k"
+            aria-label="搜索文章（快捷键 / 或 Ctrl+K）"
+            title="搜索文章（/ 或 Ctrl+K）"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <path d="M20 20l-3.6-3.6"></path>
+            </svg>
+            <span class="search-trigger-label">搜索</span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
+          <button
+            id="theme-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="切换明暗主题"
+            title="切换明暗主题"
+          >
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"></path>
+            </svg>
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="wrap" id="main" tabindex="-1">
-    <section id="intro" aria-labelledby="author">
-      <h1 id="author">啦啦啦</h1>
-      <p>这里记录我在具身智能、VLA、世界模型和 3DGS 方向的学习笔记，以及机器人和嵌入式工程中的实践。</p>
+    <section id="intro" class="intro" aria-label="站点简介">
+      <h1 class="visually-hidden">啦啦啦 — 研究与工程笔记</h1>
+      <p>记录具身智能、VLA、世界模型与 3DGS 的研究笔记，以及机器人与嵌入式工程实践。</p>
     </section>
-    <section id="search-panel" aria-labelledby="search-heading" hidden>
-      <h1 id="search-heading">搜索文章</h1>
-      <div class="search-controls" role="search">
-        <label class="visually-hidden" for="query">在啦啦啦按标题、摘要或专题搜索</label>
-        <input id="query" type="search" placeholder="标题、摘要或专题" autocomplete="off">
-        <button id="close-search" type="button">关闭</button>
-      </div>
-    </section>
-    <section aria-labelledby="view-heading">
-      <h2 id="view-heading" tabindex="-1">文章</h2>
+
+    <section class="feed-section" aria-labelledby="view-heading">
+      <h2 id="view-heading" class="view-heading" tabindex="-1">文章</h2>
+      <div id="filter-bar" class="filter-bar" role="group" aria-label="按分类筛选" hidden></div>
       <p class="status" id="status" role="status"></p>
       <div id="content"></div>
-      <noscript><p>请启用 JavaScript 查看文章列表，或直接打开<a href="./archives/">旧站归档</a>。</p></noscript>
+      <noscript><p class="status">请启用 JavaScript 查看文章列表，或直接访问<a href="./archives/">旧站归档</a>。</p></noscript>
     </section>
   </main>
 
   <footer class="wrap site-footer">
-    <span>啦啦啦</span>
-    <a href="https://github.com/atat1010">GitHub</a>
-    <a href="./notes/">页间笔记</a>
-    <a href="./archives/">旧站归档</a>
-    <a href="./links/">友链</a>
+    <span class="footer-brand">啦啦啦</span>
+    <div class="footer-links">
+      <a href="https://github.com/atat1010" target="_blank" rel="noopener">GitHub</a>
+      <a href="./notes/">页间笔记</a>
+      <a href="./archives/">旧站归档</a>
+      <a href="./links/">友链</a>
+    </div>
   </footer>
+
+  <div id="search-modal" class="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-dialog-label" hidden>
+    <div class="search-backdrop" id="search-backdrop"></div>
+    <div class="search-dialog">
+      <div class="search-input-row" role="search">
+        <svg class="search-input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"></circle>
+          <path d="M20 20l-3.6-3.6"></path>
+        </svg>
+        <label id="search-dialog-label" class="visually-hidden" for="query">搜索文章标题、摘要或专题</label>
+        <input id="query" type="search" placeholder="搜索文章标题、摘要或专题…" autocomplete="off" spellcheck="false">
+        <button id="close-search" class="search-esc" type="button" aria-label="关闭搜索">ESC</button>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="搜索结果"></div>
+      <div class="search-footer">
+        <span id="search-meta" class="search-meta"></span>
+        <span class="search-hints" aria-hidden="true">
+          <span>↑↓ 选择</span>
+          <span>↵ 打开</span>
+          <span>ESC 关闭</span>
+        </span>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
